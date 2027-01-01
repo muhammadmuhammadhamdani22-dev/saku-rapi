@@ -249,3 +249,9 @@ th {
     grid-template-columns: 1fr;
   }
 }
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

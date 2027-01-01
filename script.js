@@ -12,6 +12,9 @@ const elTotalPemasukan = document.getElementById('total-pemasukan');
 const elTotalPengeluaran = document.getElementById('total-pengeluaran');
 const tabelTransaksi = document.getElementById('tabel-transaksi');
 const btnExport = document.getElementById('btn-export');
+const btnBackupJson = document.getElementById('btn-backup-json');
+const btnRestoreJson = document.getElementById('btn-restore-json');
+const inputRestoreJson = document.getElementById('input-restore-json');
 const chartEmpty = document.getElementById('chart-empty');
 const canvasGrafik = document.getElementById('grafik-kategori');
 
@@ -211,3 +214,76 @@ btnExport.addEventListener('click', function() {
 
 // 13. Jalankan render pertama kali saat halaman selesai dimuat
 renderUI();
+
+// 14. Fitur Backup (Export semua data ke JSON)
+btnBackupJson.addEventListener('click', function() {
+  if (daftarTransaksi.length === 0) {
+    alert('Belum ada data transaksi untuk di-backup.');
+    return;
+  }
+
+  const dataJson = JSON.stringify(daftarTransaksi, null, 2);
+  const blob = new Blob([dataJson], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  const tanggalBackup = `${yyyy}-${mm}-${dd}`;
+
+  link.href = url;
+  link.download = `backup-sakurapi-${tanggalBackup}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+// 15. Fitur Restore (Import data dari file JSON)
+btnRestoreJson.addEventListener('click', function() {
+  inputRestoreJson.click();
+});
+
+inputRestoreJson.addEventListener('change', function(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      const dataImport = JSON.parse(e.target.result);
+
+      if (!Array.isArray(dataImport)) {
+        throw new Error('Format bukan array transaksi.');
+      }
+
+      // Validasi dasar struktur setiap transaksi
+      const valid = dataImport.every(item =>
+        item &&
+        typeof item.id !== 'undefined' &&
+        typeof item.tanggal === 'string' &&
+        (item.tipe === 'pemasukan' || item.tipe === 'pengeluaran') &&
+        typeof item.kategori === 'string' &&
+        typeof item.nominal === 'number'
+      );
+
+      if (!valid) {
+        throw new Error('Struktur data di dalam file JSON tidak sesuai.');
+      }
+
+      const konfirmasi = confirm(
+        `Ditemukan ${dataImport.length} transaksi di file backup.\n\n` +
+        `Klik OK untuk mengganti data saat ini dengan data backup.`
+      );
+
+      if (konfirmasi) {
+        daftarTransaksi = dataImport;
+        simpanKeStorage();
+        renderUI();
+        alert('Data berhasil di-restore!');
+      }
+    } catch (error) {
+      alert('Gagal membaca file backup JSON: ' + error.message);
+    } finally {
+      // Reset nilai input file agar file yang sama bisa dipilih lagi lain waktu
+      inputRestoreJson.value = '';
+    }
+  };
+
+  reader.readAsText(file);
+});

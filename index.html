@@ -115,7 +115,12 @@
     <section class="card table-section">
       <div class="table-header">
         <h2>Riwayat Transaksi</h2>
-        <button id="btn-export" class="btn-secondary">Export CSV</button>
+        <div class="header-actions">
+          <button id="btn-backup-json" class="btn-secondary" type="button">Backup JSON</button>
+          <button id="btn-restore-json" class="btn-secondary" type="button">Restore JSON</button>
+          <input type="file" id="input-restore-json" accept=".json,application/json" style="display: none;">
+          <button id="btn-export" class="btn-secondary" type="button">Export CSV</button>
+        </div>
       </div>
 
       <div class="table-responsive">
