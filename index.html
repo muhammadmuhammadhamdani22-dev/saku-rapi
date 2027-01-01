@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SakuRapi - Pengatur Keuangan Harian</title>
+
+  <!-- 1. Menghubungkan file desain (CSS) -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- 2. Library Chart.js dari CDN untuk bikin grafik donat -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- BAGIAN HEADER & FILTER BULAN -->
+  <header class="container">
+    <div class="header-top">
+      <div>
+        <h1>SakuRapi</h1>
+        <p>Catat harian, rekap otomatis tiap akhir bulan.</p>
+      </div>
+      <div class="filter-group">
+        <label for="filter-bulan">Rekap Bulan:</label>
+        <input type="month" id="filter-bulan">
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- BAGIAN 1: KARTU RINGKASAN (SALDO, PEMASUKAN, PENGELUARAN) -->
+    <section class="summary-grid">
+      <div class="card card-saldo">
+        <h3>Sisa Saldo</h3>
+        <p id="total-saldo" class="amount">Rp 0</p>
+      </div>
+      <div class="card card-masuk">
+        <h3>Total Pemasukan</h3>
+        <p id="total-pemasukan" class="amount">Rp 0</p>
+      </div>
+      <div class="card card-keluar">
+        <h3>Total Pengeluaran</h3>
+        <p id="total-pengeluaran" class="amount">Rp 0</p>
+      </div>
+    </section>
+
+    <!-- BAGIAN 2: FORM INPUT & GRAFIK (SEJAJAR DI LAPTOP) -->
+    <section class="main-grid">
+
+      <!-- Form Catat Transaksi Baru -->
+      <div class="card">
+        <h2>Tambah Transaksi</h2>
+        <form id="form-transaksi">
+          <div class="form-group">
+            <label for="tanggal">Tanggal</label>
+            <input type="date" id="tanggal" required>
+          </div>
+
+          <div class="form-group">
+            <label for="tipe">Jenis Transaksi</label>
+            <select id="tipe" required>
+              <option value="pengeluaran">Pengeluaran (-)</option>
+              <option value="pemasukan">Pemasukan (+)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="kategori">Kategori</label>
+            <select id="kategori" required>
+              <optgroup label="Kebutuhan Pokok">
+                <option value="Makan">Makan & Minum</option>
+                <option value="Transportasi">Transportasi</option>
+                <option value="Tagihan">Tagihan / Kuota</option>
+                <option value="Pakaian">Pakaian</option>
+              </optgroup>
+              <optgroup label="Gaya Hidup & Lainnya">
+                <option value="Jajan">Jajan / Kopi</option>
+                <option value="Hiburan">Hiburan</option>
+                <option value="Lainnya">Lain-lain</option>
+              </optgroup>
+              <optgroup label="Pemasukan">
+                <option value="Gaji/Uang Saku">Gaji / Uang Saku</option>
+                <option value="Bonus">Bonus / Proyek</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="nominal">Nominal (Rp)</label>
+            <input type="number" id="nominal" placeholder="Contoh: 25000" min="1" required>
+          </div>
+
+          <div class="form-group">
+            <label for="catatan">Catatan (Opsional)</label>
+            <input type="text" id="catatan" placeholder="Contoh: Warteg siang">
+          </div>
+
+          <button type="submit" class="btn-primary">Simpan Transaksi</button>
+        </form>
+      </div>
+
+      <!-- Area Grafik Pengeluaran per Kategori -->
+      <div class="card">
+        <h2>Grafik Pengeluaran</h2>
+        <div class="chart-wrapper">
+          <canvas id="grafik-kategori"></canvas>
+        </div>
+        <p id="chart-empty" class="empty-state">Belum ada pengeluaran di bulan ini.</p>
+      </div>
+
+    </section>
+
+    <!-- BAGIAN 3: TABEL RIWAYAT TRANSAKSI -->
+    <section class="card table-section">
+      <div class="table-header">
+        <h2>Riwayat Transaksi</h2>
+        <button id="btn-export" class="btn-secondary">Export CSV</button>
+      </div>
+
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kategori</th>
+              <th>Catatan</th>
+              <th>Jenis</th>
+              <th>Nominal</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="tabel-transaksi">
+            <!-- Baris data akan diisi otomatis oleh script.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 3. Menghubungkan file logika (JavaScript) di bagian paling bawah -->
+  <script src="script.js"></script>
+</body>
+</html>
