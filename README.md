@@ -1,2 +1,0 @@
-# saku-rapi
-Project pertama
